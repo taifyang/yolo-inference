@@ -35,7 +35,9 @@ void YOLO_TensorRT_OBB::init(const Algo_Type algo_type, const Device_Type device
 	m_bindings.push_back(m_output0_device);
 
 #ifdef _CUDA_PREPROCESS
+	cudaMallocHost(&m_d2s_host, sizeof(float) * 6);
 	cudaMalloc(&m_d2s_device, sizeof(float) * 6);
+	cudaMallocHost(&m_s2d_host, sizeof(float) * 6);
 	cudaMalloc(&m_s2d_device, sizeof(float) * 6);
 #endif // _CUDA_PREPROCESS
 
@@ -211,6 +213,7 @@ void YOLO_TensorRT_OBB::release()
 {
 	YOLO_TensorRT_Detect::release();
 
+#ifdef _CUDA_POSTPROCESS
 	cudaFree(m_scores_device);
 	cudaFree(m_sorted_idx_device);
 	cudaFree(m_output_box_sorted_device);
@@ -225,4 +228,5 @@ void YOLO_TensorRT_OBB::release()
 	cudaFree(m_col_max_device);
 	cudaFree(m_mask_pick_device);
 	cudaFree(m_prefix_sum_device);
+#endif // _CUDA_POSTPROCESS
 }

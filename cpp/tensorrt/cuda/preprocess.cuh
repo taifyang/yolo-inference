@@ -21,8 +21,24 @@ struct AffineMatrix
     float value[6];
 };
 
+/**
+ * @brief  							cuda center crop image then resize use linear method
+ * @param {uint8_t*} src      		input image
+ * @param {uint8_t*} crop      		temporary buffer for cropped image
+ * @param {uint8_t*} dst      		output image
+ * @param {cv::Size} src_size		input image size
+ * @param {cv::Size} dst_size 		output image size
+ * @param {int} channel		        channel of image
+ */
 void cuda_centercrop(uint8_t* src, uint8_t* crop, uint8_t* dst, cv::Size src_size, cv::Size dst_size, int channel);
 
+/**
+ * @brief  							cuda normalize image and convert bgr hwc to rgb chw
+ * @param {uint8_t*} src      		input image
+ * @param {float*} dst  		    output image
+ * @param {cv::Size} src_size		input image size
+ * @param {Algo_Type} algo_type		algorithm type, apply mean/std normalization for YOLOv5
+ */
 void cuda_normalize(uint8_t* src, float* dst, cv::Size src_size, Algo_Type algo_type);
 
 /**

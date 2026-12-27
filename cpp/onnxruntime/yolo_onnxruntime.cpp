@@ -56,7 +56,8 @@ void YOLO_ONNXRuntime::init(const Algo_Type algo_type, const Device_Type device_
 
 void YOLO_ONNXRuntime::release()
 {
-	m_session->release();
-	m_env.release();
+	delete m_session;
+	m_session = nullptr;
 	delete m_memory_info;
+	m_memory_info = nullptr;
 }

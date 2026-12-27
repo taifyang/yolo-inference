@@ -64,5 +64,9 @@ void YOLO_TensorRT::release()
 	m_execution_context->destroy();
 	m_engine->destroy();
 	m_runtime->destroy();
+#else
+	delete m_execution_context;
+	delete m_engine;
+	delete m_runtime;
 #endif 
 }

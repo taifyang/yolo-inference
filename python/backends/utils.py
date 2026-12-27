@@ -37,7 +37,7 @@ def centercrop(image, inputs_shape, use_cupy=False):
     if use_cupy:
         crop_image = cupy.asarray(image)[top:(top+crop_size), left:(left+crop_size), ...]
         zoom_factors = (inputs_shape[0]/crop_image.shape[0], inputs_shape[1]/crop_image.shape[1], 1) 
-        return ndimage.zoom(crop_image, zoom_factors, order=0)
+        return ndimage.zoom(crop_image, zoom_factors, order=1, grid_mode=True)
     else:
         crop_image = image[top:(top+crop_size), left:(left+crop_size), ...]
         return cv2.resize(crop_image, inputs_shape)
@@ -134,17 +134,17 @@ def letterbox(im, new_shape=(416, 416), color=(114, 114, 114), use_cupy=False):
     left, right = int(round(dw - 0.1)), int(round(dw + 0.1))
     
     # resize
-    if shape[::-1] != new_unpad:  
-        if use_cupy:
-            im_cupy = cupy.asarray(im)
+    if use_cupy:
+        im_cupy = cupy.asarray(im)
+        if shape[::-1] != new_unpad:
             zoom_factors = (new_unpad[1]/im.shape[0], new_unpad[0]/im.shape[1], 1) 
-            im_cupy = ndimage.zoom(im_cupy, zoom_factors, order=0)
-        else:
-            im = cv2.resize(im, new_unpad, interpolation=cv2.INTER_LINEAR)
+            im_cupy = ndimage.zoom(im_cupy, zoom_factors, order=1, grid_mode=True)
+    elif shape[::-1] != new_unpad:
+        im = cv2.resize(im, new_unpad, interpolation=cv2.INTER_LINEAR)
 
     # add border
     if use_cupy:
-        return cupy.pad(array=im_cupy, pad_width=((top, bottom), (left, right), (0, 0)), mode='constant', constant_values=(color, color))
+        return cupy.pad(array=im_cupy, pad_width=((top, bottom), (left, right), (0, 0)), mode='constant', constant_values=color[0])
     else:
         return cv2.copyMakeBorder(im, top, bottom, left, right, cv2.BORDER_CONSTANT, value=color) 
 

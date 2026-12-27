@@ -41,10 +41,10 @@ class YOLO_OpenVINO_Classify(YOLO_OpenVINO, YOLO_Classify):
         elif self.algo_type in ['YOLOv8', 'YOLOv11', 'YOLOv12', 'YOLO26']:
             self.inputs_shape = (224, 224)
             if self.image.shape[1] > self.image.shape[0]:
-                self.image = cv2.resize(self.image, (self.inputs_shape[0]*self.image.shape[1]//self.image.shape[0], self.inputs_shape[0]))
+                image = cv2.resize(self.image, (self.inputs_shape[0]*self.image.shape[1]//self.image.shape[0], self.inputs_shape[0]))
             else:
-                self.image = cv2.resize(self.image, (self.inputs_shape[1], self.inputs_shape[1]*self.image.shape[0]//self.image.shape[1]))
-            input = centercrop(self.image, self.inputs_shape)
+                image = cv2.resize(self.image, (self.inputs_shape[1], self.inputs_shape[1]*self.image.shape[0]//self.image.shape[1]))
+            input = centercrop(image, self.inputs_shape)
             input = normalize(input, self.algo_type)
             
         input = input[:, :, ::-1].transpose(2, 0, 1)  #BGR2RGB and HWC2CHW

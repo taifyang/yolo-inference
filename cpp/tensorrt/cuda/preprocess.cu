@@ -11,7 +11,7 @@ __global__ void crop_kernel(uint8_t* src, uint8_t* dst, int src_w, int src_h, in
 {
     int x = blockIdx.x * blockDim.x + threadIdx.x;
     int y = blockIdx.y * blockDim.y + threadIdx.y;
-    if (x >= crop_size && y >= crop_size)
+    if (x >= crop_size || y >= crop_size)
         return;
 
     int src_idx = ((top + y) * src_w + (left + x)) * channel;
@@ -82,7 +82,7 @@ __global__ void normalize_kernel(uint8_t* src, float* dst, int width, int height
 {
     int x = blockIdx.x * blockDim.x + threadIdx.x;
     int y = blockIdx.y * blockDim.y + threadIdx.y;
-    if (x >= width && y >= height) 
+    if (x >= width || y >= height) 
         return;
 
     int idx = (y * width + x) * 3;

@@ -49,7 +49,7 @@ protected:
 	/**
 	 * @description: infenence session
 	 */
-	Ort::Session* m_session;
+	Ort::Session* m_session = nullptr;
 
 	/**
 	 * @description: options allocator
@@ -99,7 +99,7 @@ protected:
 	/**
 	 * @description: pre-allocated memory info for tensor creation
 	 */
-	Ort::MemoryInfo* m_memory_info;
+	Ort::MemoryInfo* m_memory_info = nullptr;
 
 	/**
 	 * @description: pre-allocated input node dims

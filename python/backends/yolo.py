@@ -9,6 +9,7 @@ Description: YOLO algorithm interface class
 import os
 import cv2
 import time
+import math
 import backends
     
 
@@ -59,7 +60,7 @@ class YOLO:
     def infer(self, input_path:str, output_path:str, save_result:bool, show_result:bool) -> None:
         assert os.path.exists(input_path), 'input not exists!'
         self.render_result = save_result or show_result
-        if input_path.endswith('.bmp') or input_path.endswith('.jpg') or input_path.endswith('.png'):
+        if input_path.lower().endswith(('.bmp', '.jpg', '.png')):
             self.image = cv2.imread(input_path)
             self.result = self.image.copy()
         
@@ -82,28 +83,46 @@ class YOLO:
             if show_result:
                 cv2.imshow('result', self.result)
                 cv2.waitKey(0)
-        elif input_path.endswith('.mp4'):
+        elif input_path.lower().endswith('.mp4'):
             cap = cv2.VideoCapture(input_path)
+            if not cap.isOpened():
+                cap.release()
+                raise RuntimeError(f'cannot open video: {input_path}')
+            wri = None
+            frames = 0
             start = time.perf_counter()
-            if save_result and output_path!='':
-                fourcc = cv2.VideoWriter_fourcc('MP4V')
-                fps = cap.get(cv2.CAP_PROP_FPS)
-                width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-                height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-                wri = cv2.VideoWriter(output_path, fourcc, fps, (width,height))
-            while True:
-                ret, self.image  = cap.read()
-                if not ret:
-                    break
-                self.result = self.image.copy()
-                self.pre_process()
-                self.process()
-                self.post_process()
-                if show_result:
-                    cv2.imshow('result', self.result)
-                    cv2.waitKey(1)
-                if save_result and output_path!='':
-                    wri.write(self.result)
-            end = time.perf_counter()
-            print((end-start)*1000, 'ms')                         
-            
+            try:
+                if save_result and output_path != '':
+                    output_dir = os.path.dirname(output_path)
+                    if output_dir:
+                        os.makedirs(output_dir, exist_ok=True)
+                    fps = cap.get(cv2.CAP_PROP_FPS)
+                    if not math.isfinite(fps) or fps <= 0:
+                        fps = 30.0
+                    width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+                    height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+                    wri = cv2.VideoWriter(output_path, cv2.VideoWriter_fourcc(*'mp4v'), fps, (width, height))
+                    if not wri.isOpened():
+                        wri.release()
+                        wri = None
+                        raise RuntimeError(f'cannot open video writer: {output_path}')
+                while True:
+                    ret, self.image  = cap.read()
+                    if not ret:
+                        break
+                    self.result = self.image.copy()
+                    self.pre_process()
+                    self.process()
+                    self.post_process()
+                    if show_result:
+                        cv2.imshow('result', self.result)
+                        cv2.waitKey(1)
+                    if wri is not None:
+                        wri.write(self.result)
+                    frames += 1
+            finally:
+                end = time.perf_counter()
+                cap.release()
+                if wri is not None:
+                    wri.release()
+            print('total cost:', (end-start) * 1000, 'ms, avg cost:', (end-start) * 1000 / max(frames, 1), 'ms')

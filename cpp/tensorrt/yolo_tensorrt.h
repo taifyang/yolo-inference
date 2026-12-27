@@ -148,11 +148,6 @@ private:
 	void release();
 
 	/**
-	 * @description: pointer to input on host
-	 */
-	float* m_input_host;
-
-	/**
 	 * @description: pointer to output on device
 	 */
 	float* m_output0_device;
@@ -225,22 +220,22 @@ protected:
 	/**
 	 * @description: d2s matrix on host
 	 */
-	float* m_d2s_host;
+	float* m_d2s_host = nullptr;
 
 	/**
 	 * @description: d2s matrix on device
 	 */
-	float* m_d2s_device;
+	float* m_d2s_device = nullptr;
 
 		/**
 	 * @description: s2d matrix on host
 	 */
-	float* m_s2d_host;
+	float* m_s2d_host = nullptr;
 
 	/**
 	 * @description: s2d matrix on device
 	 */
-	float* m_s2d_device;
+	float* m_s2d_device = nullptr;
 #endif // _CUDA_PREPROCESS
 
 #ifdef _CUDA_POSTPROCESS
