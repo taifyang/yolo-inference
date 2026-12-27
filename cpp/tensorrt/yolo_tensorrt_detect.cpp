@@ -35,7 +35,9 @@ void YOLO_TensorRT_Detect::init(const Algo_Type algo_type, const Device_Type dev
 	m_bindings.push_back(m_output0_device);
 
 #ifdef _CUDA_PREPROCESS
+	cudaMallocHost(&m_d2s_host, sizeof(float) * 6);
 	cudaMalloc(&m_d2s_device, sizeof(float) * 6);
+	cudaMallocHost(&m_s2d_host, sizeof(float) * 6);
 	cudaMalloc(&m_s2d_device, sizeof(float) * 6);
 #endif // _CUDA_PREPROCESS
 

@@ -82,7 +82,7 @@ class YOLO_PyTorch_Segment(YOLO_PyTorch, YOLO_Segment):
             elif self.algo_type in ['YOLOv8', 'YOLOv9', 'YOLOv11', 'YOLOv12']:
                 masks = (masks_in @ proto.reshape(c, -1)).reshape(-1, mh, mw)   
             elif self.algo_type in ['YOLO26']:
-                masks = (mask @ proto.reshape(c, -1)).reshape(-1, mh, mw)  
+                masks = (masks_in @ proto.reshape(c, -1)).reshape(-1, mh, mw)  
             downsampled_bboxes = boxes.clone()
             downsampled_bboxes[:, 0] *= mw / self.inputs_shape[0]
             downsampled_bboxes[:, 2] *= mw / self.inputs_shape[0]

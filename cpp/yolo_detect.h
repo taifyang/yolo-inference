@@ -88,10 +88,10 @@ protected:
 #ifdef OPENCV_WITH_CUDA		
 		cv::cuda::GpuMat gpu_image;
 		gpu_image.upload(input_image);
-		if (input_image.cols != new_un_pad[0] && input_image.rows != new_un_pad[1])
+		if (input_image.cols != new_un_pad[0] || input_image.rows != new_un_pad[1])
 			cv::cuda::resize(gpu_image, gpu_image, cv::Size(new_un_pad[0], new_un_pad[1]));
 #else
-		if (input_image.cols != new_un_pad[0] && input_image.rows != new_un_pad[1])
+		if (input_image.cols != new_un_pad[0] || input_image.rows != new_un_pad[1])
 			cv::resize(input_image, output_image, cv::Size(new_un_pad[0], new_un_pad[1]));
 		else
 			output_image = input_image.clone();
@@ -198,6 +198,7 @@ protected:
 			box.y /= gain;
 			box.width /= gain;
 			box.height /= gain;
+			box &= cv::Rect(0, 0, size.width, size.height);
 		}
 	}
 

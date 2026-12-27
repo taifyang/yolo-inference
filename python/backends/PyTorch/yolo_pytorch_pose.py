@@ -14,7 +14,20 @@ from backends.PyTorch.yolo_pytorch import *
 '''
 description: pytorch inference class for the YOLO pose algorithm
 '''      
-class YOLO_PyTorch_Pose(YOLO_PyTorch):
+class YOLO_PyTorch_Pose(YOLO_PyTorch, YOLO_Pose):
+    '''
+    description:            construction method
+    param {*} self          instance of class
+    param {str} algo_type   algorithm type
+    param {str} device_type device type
+    param {str} model_type  model type
+    param {str} model_path  model path
+    return {*}
+    '''
+    def __init__(self, algo_type:str, device_type:str, model_type:str, model_path:str) -> None:
+        YOLO_PyTorch.__init__(self, algo_type, device_type, model_type, model_path)
+        YOLO_Pose.__init__(self, algo_type, device_type, model_type, model_path)
+
     '''
     description:    model pre-process
     param {*} self  instance of class

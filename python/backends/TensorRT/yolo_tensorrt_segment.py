@@ -23,22 +23,10 @@ class YOLO_TensorRT_Segment(YOLO_TensorRT, YOLO_Segment):
     param {str} model_type  model type
     param {str} model_path  model path
     return {*}
-    '''   
+    '''     
     def __init__(self, algo_type:str, device_type:str, model_type:str, model_path:str) -> None:
         YOLO_TensorRT.__init__(self, algo_type, device_type, model_type, model_path)
         YOLO_Segment.__init__(self, algo_type, device_type, model_type, model_path)
-
-    '''
-    description:            construction method
-    param {*} self          instance of class
-    param {str} algo_type   algorithm type
-    param {str} device_type device type
-    param {str} model_type  model type
-    param {str} model_path  model path
-    return {*}
-    '''     
-    def __init__(self, algo_type:str, device_type:str, model_type:str, model_path:str) -> None:
-        super().__init__(algo_type, device_type, model_type, model_path)
         self.output0_device = cupy.empty(self.outputs_shape[0], dtype=np.float32)
         self.output1_device = cupy.empty(self.outputs_shape[1], dtype=np.float32)
         self.output0_ptr = self.output0_device.data.ptr

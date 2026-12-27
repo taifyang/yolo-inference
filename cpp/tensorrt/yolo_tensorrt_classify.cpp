@@ -85,9 +85,9 @@ void YOLO_TensorRT_Classify::pre_process()
 
 	int image_area = image_resize.cols * image_resize.rows;
 	float* pimage = (float*)image_resize.data;
-	float* phost_r = m_input_host + image_area * 0;
-	float* phost_g = m_input_host + image_area * 1;
-	float* phost_b = m_input_host + image_area * 2;
+	float* phost_r = m_input + image_area * 0;
+	float* phost_g = m_input + image_area * 1;
+	float* phost_b = m_input + image_area * 2;
 	for (int i = 0; i < image_area; ++i, pimage += 3)
 	{
 		*phost_r++ = pimage[2];
@@ -95,7 +95,7 @@ void YOLO_TensorRT_Classify::pre_process()
 		*phost_b++ = pimage[0];
 	}
 
-	cudaMemcpy(m_input_device, m_input_host, sizeof(float) * m_input_numel, cudaMemcpyHostToDevice);
+	cudaMemcpy(m_input_device, m_input, sizeof(float) * m_input_numel, cudaMemcpyHostToDevice);
 #endif // _CUDA_PREPROCESS
 }
 

@@ -34,6 +34,13 @@ void YOLO_TensorRT_Semantic::init(const Algo_Type algo_type, const Device_Type d
 	m_bindings.push_back(m_input_device);
 	m_bindings.push_back(m_output0_device);
 
+#ifdef _CUDA_PREPROCESS
+	cudaMallocHost(&m_d2s_host, sizeof(float) * 6);
+	cudaMalloc(&m_d2s_device, sizeof(float) * 6);
+	cudaMallocHost(&m_s2d_host, sizeof(float) * 6);
+	cudaMalloc(&m_s2d_device, sizeof(float) * 6);
+#endif // _CUDA_PREPROCESS
+
 #ifdef _CUDA_POSTPROCESS
 	cudaMalloc(&m_mask_device, m_max_input_size);
 
@@ -83,6 +90,10 @@ void YOLO_TensorRT_Semantic::release()
 	cudaFree(m_output0_device);
 
 #ifdef _CUDA_PREPROCESS
+	cudaFree(m_d2s_device);
+	cudaFree(m_s2d_device);
+	cudaFreeHost(m_d2s_host);
+	cudaFreeHost(m_s2d_host);
 	cudaFree(m_input);
 #else
 	cudaFreeHost(m_input);

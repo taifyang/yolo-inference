@@ -72,6 +72,7 @@ protected:
 			box.y /= gain;
 			box.width /= gain;
 			box.height /= gain;
+			box &= cv::Rect(0, 0, size.width, size.height);
 		}
 
 		for(auto& keypoint : keypoints)
